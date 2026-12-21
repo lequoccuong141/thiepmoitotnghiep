@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFBF2" />
+  <title>Thiệp Mời Tốt Nghiệp • Cường Lê 🎓</title>
+  <meta name="description" content="Thư mời dự lễ tốt nghiệp siêu vui nhộn của Cường Lê. Trả lời đúng một câu hỏi bí mật để mở thiệp nha!" />
+  <meta property="og:title" content="Thiệp Mời Tốt Nghiệp • Cường Lê 🎓" />
+  <meta property="og:description" content="Bạn có đủ can đảm trả lời câu hỏi bảo mật để mở thiệp mời này không? 😎" />
+  <meta property="og:image" content="anhtotngiep.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playpen+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Floating Background Doodles -->
+  <div class="bg-doodles" aria-hidden="true">
+    <span class="doodle d1">🎓</span>
+    <span class="doodle d2">✨</span>
+    <span class="doodle d3">📜</span>
+    <span class="doodle d4">🎉</span>
+    <span class="doodle d5">⭐</span>
+    <span class="doodle d6">📸</span>
+    <span class="doodle d7">🎓</span>
+    <span class="doodle d8">💛</span>
+  </div>
+
+  <!-- Top Controls -->
+  <div class="top-controls">
+    <button id="btn-sound" class="pill-btn" type="button" aria-label="Bật hoặc tắt âm thanh">
+      <span id="sound-icon">🔊</span>
+      <span id="sound-label">Âm thanh: Bật</span>
+    </button>
+    <button id="btn-replay-top" class="pill-btn hidden" type="button" aria-label="Chơi lại từ đầu">
+      🔄 Chơi lại
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Main App Container -->
+  <main class="app">
+
+    <!-- ================= STAGE 1: ENVELOPE INTRO ================= -->
+    <section id="stage-intro" class="stage active" aria-labelledby="intro-title">
+      <div class="card intro-card">
+        <div class="sticker-badge badge-top">🔒 CẤP ĐỘ BẢO MẬT: CỰC CAO</div>
+
+        <p id="intro-greeting" class="greeting-tag">Thân gửi Bạn thân mến,</p>
+
+        <div class="envelope-wrap" id="envelope-trigger" role="button" tabindex="0" aria-label="Mở phong bì thiệp mời">
+          <div class="envelope">
+            <div class="env-back"></div>
+            <div class="env-letter">
+              <div class="letter-cap">🎓</div>
+              <div class="letter-lines">
+                <span></span>
+                <span></span>
+                <span class="short"></span>
+              </div>
+              <div class="letter-stamp">VIP</div>
+            </div>
+            <div class="env-front"></div>
+            <div class="env-flap"></div>
+            <div class="wax-seal">
+              <span>CL</span>
+            </div>
+          </div>
+          <p class="env-hint">Chạm vào phong bì để mở ✨</p>
+        </div>
+
+        <h1 id="intro-title" class="display-title">
+          Bạn nhận được <span class="highlight-gold">1 thiệp mời</span> tốt nghiệp!
+        </h1>
+        <p class="subtitle">
+          Từ <strong><span data-bind="hostName">Cường Lê</span></strong> — <span data-bind="classYear">Niên khóa 2026</span>.<br />
+          Trước khi xem chi tiết, bạn phải vượt qua <strong>1 bài kiểm tra nhân phẩm</strong> cực khó!
+        </p>
+
+        <button id="btn-open-envelope" class="btn btn-primary btn-lg wobble-hover" type="button">
+          <span>Mở thiệp ngay</span>
+          <span class="btn-arrow">→</span>
+        </button>
+
+        <p class="tiny-note">*Không cần nộp lệ phí, chỉ cần trả lời thật lòng (theo ý chủ thiệp) 😌</p>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 1.5: FAKE 99% LOADING PRANK ================= -->
+    <section id="stage-prank" class="stage" aria-labelledby="prank-title">
+      <div class="card prank-card" id="prank-card">
+        <!-- Phase A: Fake Loading -->
+        <div id="prank-loading-phase">
+          <div class="sticker-badge badge-top" id="prank-badge">⏳ HỆ THỐNG ĐANG XỬ LÝ</div>
+          <div class="prank-spinner" id="prank-spinner" aria-hidden="true">🎓</div>
+          <h2 id="prank-title" class="question-title">Đang xác thực bằng kỹ sư…</h2>
+          <p class="subtitle" id="prank-sub">Đang kết nối dữ liệu giảng đường của <strong data-bind="hostName">Cường Lê</strong>…</p>
+
+          <div class="prank-bar-wrap" aria-label="Tiến độ tải">
+            <div class="prank-bar-fill" id="prank-bar-fill"></div>
+          </div>
+          <div class="prank-percent" id="prank-percent">0%</div>
+
+          <!-- Fake Red Alert Box (revealed at 99%) -->
+          <div class="prank-alert hidden" id="prank-alert" role="alert">
+            <div class="prank-alert-head">🚨 THÔNG BÁO KHẨN CẤP</div>
+            <p id="prank-alert-msg">
+              Phát hiện lỗi nghiêm trọng! <strong><span data-bind="hostName">Cường Lê</span></strong> có nguy cơ <strong>hoãn tốt nghiệp</strong> do nợ 1 môn…
+            </p>
+            <button id="btn-prank-reveal" class="btn btn-outline btn-sm hidden" type="button">
+              Ủa?! Xem chi tiết ngay 👀
+            </button>
+          </div>
+        </div>
+
+        <!-- Phase B: Plot Twist Reveal -->
+        <div id="prank-twist-phase" class="hidden">
+          <div class="approved-stamp">🎉 LẬT KÈO THÀNH CÔNG</div>
+          <div class="big-emoji prank-pop">🥳</div>
+          <h2 class="question-title">Đùa thôi! ĐẬU RỒI NÈ!!</h2>
+          <p class="subtitle">
+            Làm gì có chuyện rớt! <strong><span data-bind="hostName">Cường Lê</span></strong> đã chính thức thoát kiếp sinh viên (tim đập nhanh chưa? 😜).<br />
+            Giờ vượt qua <strong>1 câu hỏi nhân phẩm</strong> cuối cùng để mở thiệp nha!
+          </p>
+          <button id="btn-prank-next" class="btn btn-primary btn-lg" type="button">
+            Hú hồn! Tiếp tục mở thiệp →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 2: THE FUN QUESTION ================= -->
+    <section id="stage-quiz" class="stage" aria-labelledby="quiz-title">
+      <div class="card quiz-card" id="quiz-card">
+        <div class="progress-dots" aria-label="Bước 1 trên 2">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+        </div>
+
+        <div class="sticker-badge badge-quiz">🕵️ XÁC MINH NGƯỜI ĐƯỢC MỜI</div>
+
+        <!-- Reactive SVG Mascot -->
+        <div class="mascot-box" id="mascot-box" aria-hidden="true">
+          <div class="mascot-face" id="mascot-face">😎</div>
+          <div class="mascot-cap">🎓</div>
+          <div class="mascot-bubble" id="mascot-bubble">Trả lời cẩn thận nha!</div>
+        </div>
+
+        <h2 id="quiz-title" class="question-title">
+          <span data-bind="hostName">Cường Lê</span> có đẹp trai không?
+        </h2>
+        <p class="subtitle quiz-sub" id="quiz-sub">
+          Chọn đúng mới mở khóa được thiệp mời dự lễ tốt nghiệp nha!
+        </p>
+
+        <div class="attempts-meter" id="attempts-meter">
+          <span>Độ cố chấp: <strong id="attempt-count">0</strong> lần</span>
+          <span class="meter-bar"><span id="meter-fill"></span></span>
+        </div>
+
+        <!-- Arena where "Không" button lives and dodges inside -->
+        <div class="choice-arena" id="choice-arena">
+          <button id="btn-yes" class="btn btn-yes" type="button">
+            <span class="btn-yes-text">Có! Quá đẹp trai 😍</span>
+          </button>
+          <button id="btn-no" class="btn btn-no" type="button">
+            Không
+          </button>
+        </div>
+
+        <p class="hint-line" id="quiz-hint">Mẹo nhỏ: Hãy lắng nghe con tim (và nút màu xanh) 💚</p>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 3: QUICK SECOND GAG ================= -->
+    <section id="stage-confirm" class="stage" aria-labelledby="confirm-title">
+      <div class="card confirm-card">
+        <div class="progress-dots" aria-label="Bước 2 trên 2">
+          <span class="dot done"></span>
+          <span class="dot active"></span>
+        </div>
+
+        <div class="approved-stamp">✅ ĐÃ DUYỆT 1000%</div>
+
+        <div class="big-emoji" id="confirm-emoji">🏆</div>
+        <h2 id="confirm-title" class="question-title">
+          Bạn có mắt thẩm mỹ xuất sắc!
+        </h2>
+        <p class="subtitle" id="confirm-result-msg">
+          Xác nhận thành công! Giờ cho hỏi nhẹ một câu nữa thôi:
+        </p>
+
+        <div class="mini-question-box">
+          <p class="mini-q-text">Hôm đó bạn có đi chung vui với <strong><span data-bind="hostName">Cường Lê</span></strong> không?</p>
+          <div class="mini-actions" id="mini-actions">
+            <button id="btn-go-yes" class="btn btn-primary btn-lg" type="button">
+              Tất nhiên là có! 🎉
+            </button>
+            <button id="btn-go-no" class="btn btn-outline" type="button">
+              Để tui coi lịch đã...
+            </button>
+          </div>
+          <p class="mini-note" id="mini-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STAGE 4: FULL INVITATION ================= -->
+    <section id="stage-invite" class="stage" aria-labelledby="invite-title">
+      <!-- Hero Invitation Ticket -->
+      <article class="invite-hero card">
+        <div class="hero-top-row">
+          <span class="ticket-tag">🎓 CLASS OF 2026 • LỄ TRAO BẰNG KỸ SƯ</span>
+          <span class="ticket-code">VIP-#CL2026</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-guest" id="invite-greeting">Thân mời Bạn,</p>
+            <h1 id="invite-title" class="invite-title">
+              Lễ Trao Bằng Kỹ Sư<br />
+              của <span class="highlight-gold" data-bind="hostName">Cường Lê</span>
+            </h1>
+            <p class="hero-desc" data-bind="tagline">
+              Sau bao năm "mài đũng quần" trên giảng đường, ăn mì gói qua mùa thi và làm bạn với deadline, cuối cùng ngày này cũng tới! Rất mong bạn đến chụp ảnh sống ảo và chung vui cùng mình!
+            </p>
+
+            <!-- Verified Handsomeness Badge -->
+            <div class="verified-chip" id="verified-chip">
+              <span class="verified-icon">✓</span>
+              <span id="verified-text">Đã xác nhận: Cường Lê cực kỳ đẹp trai!</span>
+            </div>
+
+            <div class="hero-cta-row">
+              <a href="#vip-ticket-section" class="btn btn-primary">Ký tên nhận Vé VIP 🎫</a>
+              <button id="btn-add-calendar" class="btn btn-secondary" type="button">📅 Thêm vào lịch</button>
+            </div>
+          </div>
+
+          <!-- Polaroid Photo Frame -->
+          <div class="polaroid-wrap">
+            <div class="tape tape-tl" aria-hidden="true"></div>
+            <div class="tape tape-tr" aria-hidden="true"></div>
+            <div class="polaroid" id="polaroid-card" title="Chạm để thả tim!">
+              <div class="photo-slot" id="photo-slot">
+                <!-- Real photo anhtotngiep.png, fallback to SVG illustration if missing -->
+                <img id="graduate-photo" src="anhtotngiep.png" alt="Ảnh tốt nghiệp của Cường Lê" />
+                <div id="graduate-svg" class="svg-avatar hidden" aria-label="Minh họa tân kỹ sư Cường Lê">
+                  <svg viewBox="0 0 260 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chân dung minh họa Cường Lê đội mũ tốt nghiệp">
+                    <defs>
+                      <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FFE08A" />
+                        <stop offset="100%" stop-color="#FFB7C5" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="260" height="280" rx="14" fill="url(#bgGrad)" />
+                    <!-- Sparkles -->
+                    <circle cx="38" cy="48" r="6" fill="#FFFFFF" opacity="0.8" />
+                    <circle cx="222" cy="70" r="8" fill="#FFFFFF" opacity="0.7" />
+                    <circle cx="206" cy="40" r="4" fill="#182238" opacity="0.25" />
+                    <path d="M44 130 l5 -12 5 12 12 5 -12 5 -5 12 -5 -12 -12 -5z" fill="#FFFBF2" opacity="0.9" />
+                    <path d="M214 155 l4 -9 4 9 9 4 -9 4 -4 9 -4 -9 -9 -4z" fill="#FFFBF2" opacity="0.9" />
+
+                    <!-- Graduation Gown -->
+                    <path d="M52 280 C55 215, 85 188, 130 188 C175 188, 205 215, 208 280 Z" fill="#182238" />
+                    <!-- Gown collar & V-stole -->
+                    <path d="M102 188 L130 245 L158 188 L142 186 L130 218 L118 186 Z" fill="#F5B700" />
+                    <path d="M112 188 L130 220 L148 188 Z" fill="#FFFBF2" />
+                    <!-- Red tie -->
+                    <path d="M126 196 L134 196 L136 226 L130 234 L124 226 Z" fill="#FF5A5F" />
+
+                    <!-- Neck -->
+                    <rect x="115" y="160" width="30" height="32" rx="12" fill="#F7C7A3" />
+
+                    <!-- Ears -->
+                    <circle cx="79" cy="126" r="13" fill="#F2B88E" />
+                    <circle cx="181" cy="126" r="13" fill="#F2B88E" />
+
+                    <!-- Face -->
+                    <rect x="83" y="76" width="94" height="96" rx="44" fill="#FBD0B0" />
+                    <!-- Rosy cheeks -->
+                    <ellipse cx="102" cy="138" rx="9" ry="5" fill="#FF8FA3" opacity="0.55" />
+                    <ellipse cx="158" cy="138" rx="9" ry="5" fill="#FF8FA3" opacity="0.55" />
+
+                    <!-- Hair -->
+                    <path d="M80 112 C78 68, 108 60, 130 60 C152 60, 182 68, 180 112 C175 90, 152 86, 130 88 C108 86, 85 90, 80 112 Z" fill="#182238" />
+
+                    <!-- Cool Sunglasses -->
+                    <rect x="92" y="110" width="34" height="22" rx="8" fill="#182238" />
+                    <rect x="134" y="110" width="34" height="22" rx="8" fill="#182238" />
+                    <rect x="124" y="116" width="12" height="5" fill="#182238" />
+                    <path d="M98 115 L108 115 L102 127 L96 127 Z" fill="#FFFFFF" opacity="0.28" />
+                    <path d="M140 115 L150 115 L144 127 L138 127 Z" fill="#FFFFFF" opacity="0.28" />
+
+                    <!-- Confident Smile -->
+                    <path d="M112 146 Q130 163 148 146" fill="none" stroke="#182238" stroke-width="4" stroke-linecap="round" />
+
+                    <!-- Graduation Cap -->
+                    <rect x="92" y="64" width="76" height="22" rx="6" fill="#182238" />
+                    <polygon points="130,28 206,58 130,84 54,58" fill="#233252" stroke="#182238" stroke-width="3" stroke-linejoin="round" />
+                    <circle cx="130" cy="56" r="5" fill="#F5B700" />
+                    <!-- Tassel -->
+                    <path d="M130 56 Q168 62 178 96" fill="none" stroke="#F5B700" stroke-width="4" stroke-linecap="round" />
+                    <path d="M174 96 L182 96 L185 118 L171 118 Z" fill="#F5B700" />
+
+                    <!-- Rolled Diploma -->
+                    <g transform="translate(166, 210) rotate(-18)">
+                      <rect x="0" y="0" width="60" height="20" rx="10" fill="#FFFBF2" stroke="#182238" stroke-width="3" />
+                      <rect x="24" y="-2" width="12" height="24" rx="2" fill="#FF5A5F" stroke="#182238" stroke-width="2" />
+                    </g>
+                  </svg>
+                </div>
+                <div class="heart-burst-layer" id="heart-burst-layer" aria-hidden="true"></div>
+              </div>
+              <div class="polaroid-caption">
+                <span class="caption-name" data-bind="hostName">Cường Lê</span>
+                <span class="caption-sub">Tân Kỹ Sư Đẹp Trai • 2026</span>
+                <button id="btn-like-photo" class="like-pill" type="button">
+                  ❤️ <span id="like-count">99</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Live Countdown -->
+      <section class="card countdown-card" aria-label="Đếm ngược tới ngày lễ">
+        <div class="section-eyebrow">⏳ ĐẾM NGƯỢC ĐẾN GIỜ G</div>
+        <div class="countdown-grid" id="countdown-grid">
+          <div class="cd-box">
+            <span id="cd-days">00</span>
+            <small>Ngày</small>
+          </div>
+          <div class="cd-box">
+            <span id="cd-hours">00</span>
+            <small>Giờ</small>
+          </div>
+          <div class="cd-box">
+            <span id="cd-minutes">00</span>
+            <small>Phút</small>
+          </div>
+          <div class="cd-box">
+            <span id="cd-seconds">00</span>
+            <small>Giây</small>
+          </div>
+        </div>
+        <p id="cd-status" class="cd-status">Chuẩn bị tinh thần đi chụp ảnh đẹp nha!</p>
+      </section>
+
+      <!-- Event Details Grid -->
+      <section class="info-grid" aria-label="Thông tin chi tiết buổi lễ">
+        <div class="card info-card">
+          <div class="info-icon bg-gold">📅</div>
+          <h3>Thời gian</h3>
+          <p class="info-main" data-bind="dateDisplay">Thứ Bảy, 26/12/2026</p>
+          <p class="info-sub" data-bind="timeDisplay">14:30 – 17:00 chiều</p>
+          <p class="info-tip">💡 Tới sớm 15 phút để khỏi kẹt xe và giành góc chụp đẹp nha!</p>
+        </div>
+
+        <div class="card info-card">
+          <div class="info-icon bg-coral">📍</div>
+          <h3>Địa điểm</h3>
+          <p class="info-main" data-bind="venueName">Hội trường A – Trường Đại học Tây Đô</p>
+          <p class="info-sub" data-bind="venueAddress">Số 68, đường Trần Chiên, KV Thạnh Mỹ, P. Cái Răng, TP. Cần Thơ</p>
+          <div class="info-actions">
+            <a id="maps-link" href="https://maps.google.com/?q=68+Tr%E1%BA%A7n+Chi%C3%AAn,+C%C3%A1i+R%C4%83ng,+C%E1%BA%A7n+Th%C6%A1,+Tr%C6%B0%E1%BB%9Dng+%C4%90%E1%BA%A1i+h%E1%BB%8Dc+T%C3%A2y+%C4%90%C3%B4" target="_blank" rel="noopener noreferrer" class="mini-btn">
+              🗺️ Mở bản đồ
+            </a>
+            <button id="btn-copy-address" class="mini-btn" type="button">
+              📋 Copy địa chỉ
+            </button>
+          </div>
+        </div>
+
+        <div class="card info-card">
+          <div class="info-icon bg-mint">👔</div>
+          <h3>Dress Code</h3>
+          <p class="info-main" data-bind="dressCode">Thanh lịch, tươi sáng</p>
+          <div class="swatches" aria-label="Bảng màu gợi ý">
+            <span class="swatch" style="background:#FFFBF2" title="Trắng kem"></span>
+            <span class="swatch" style="background:#F5B700" title="Vàng nắng"></span>
+            <span class="swatch" style="background:#A8DADC" title="Xanh pastel"></span>
+            <span class="swatch" style="background:#182238" title="Xanh navy"></span>
+          </div>
+          <p class="info-tip">😆 Cấm mặc áo tốt nghiệp giành spotlight của nhân vật chính!</p>
+        </div>
+
+        <div class="card info-card">
+          <div class="info-icon bg-lavender">📞</div>
+          <h3>Liên hệ / Cứu trợ</h3>
+          <p class="info-main" data-bind="phoneDisplay">0373 114 393</p>
+          <p class="info-sub">Alo phát là Cường Lê chạy ra đón liền (nếu không kẹt chụp hình)!</p>
+          <div class="info-actions">
+            <a id="tel-link" href="tel:0373114393" class="mini-btn">📱 Gọi điện</a>
+            <button id="btn-copy-phone" class="mini-btn" type="button">📋 Copy SĐT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-Column Fun Zone: Checklist + Voucher Gacha -->
+      <section class="fun-grid">
+        <!-- Survival Checklist -->
+        <div class="card checklist-card">
+          <div class="section-eyebrow">🎒 CẨM NANG SINH TỒN</div>
+          <h2 class="section-title">Nhớ chuẩn bị nha!</h2>
+          <p class="tiny-desc">Tick đủ 5 mục để nhận danh hiệu "Khách Mời Chuẩn 5 Sao" ⭐</p>
+          <ul class="checklist" id="checklist">
+            <!-- Populated by JS -->
+          </ul>
+          <div class="checklist-status" id="checklist-status">Đã chuẩn bị: 0/5 mục</div>
+        </div>
+
+        <!-- Scratch Card Secret + Voucher Gacha -->
+        <div class="card gacha-card">
+          <div class="section-eyebrow">🪙 THẺ CÀO BÍ MẬT &amp; ĐẶC QUYỀN</div>
+          <h2 class="section-title">Cào lớp bạc mở "Lời hứa" từ Cường Lê</h2>
+          <p class="tiny-desc">Dùng ngón tay (hoặc chuột) cào lớp bạc bên dưới để mở khóa 1 đặc quyền độc quyền. Cào ~60% tự bung pháo giấy!</p>
+
+          <div class="voucher-box scratch-wrap" id="voucher-box">
+            <div class="scratch-prize">
+              <div class="voucher-emoji" id="voucher-emoji">🎁</div>
+              <div class="voucher-title" id="voucher-title">Đang giấu bí mật siêu xịn…</div>
+              <div class="voucher-desc" id="voucher-desc">Cào lớp bạc phía trên để biết bạn trúng đặc quyền gì nha!</div>
+              <div class="voucher-code hidden" id="voucher-code">CODE: CL-2026</div>
+            </div>
+            <canvas id="scratch-canvas" class="scratch-canvas" aria-label="Lớp bạc thẻ cào bí mật"></canvas>
+          </div>
+
+          <div class="scratch-footer-row">
+            <span class="scratch-progress" id="scratch-progress">Đã cào: 0%</span>
+            <button id="btn-draw-voucher" class="btn btn-primary" type="button">
+              🪙 Đổi thẻ cào khác
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MINI-GAME: DODGE DEADLINE ================= -->
+      <section id="game-section" class="card game-card" aria-label="Mini-game Né Deadline Hứng Bằng Đỏ">
+        <div class="game-header">
+          <div>
+            <div class="section-eyebrow">🎮 MINI-GAME 10 GIÂY</div>
+            <h2 class="section-title">Né Deadline, Hứng Bằng Đỏ!</h2>
+            <p class="tiny-desc">Kéo trái/phải (hoặc phím ← →) hứng <strong>🎓 (+2)</strong> &amp; <strong>🧋 (+1)</strong>, né <strong>💣 (-2)</strong> &amp; <strong>🍜 (-1)</strong>. Đua điểm khoe hội bạn thân nào!</p>
+          </div>
+          <div class="game-hud">
+            <div class="hud-pill">⏱️ <strong id="game-time">10.0</strong>s</div>
+            <div class="hud-pill hud-gold">⭐ <strong id="game-score">0</strong></div>
+            <div class="hud-pill hud-mint">🏆 Kỷ lục: <strong id="game-best">0</strong></div>
+          </div>
+        </div>
+
+        <div class="game-arena-wrap">
+          <canvas id="game-canvas" class="game-canvas" aria-label="Khu vực chơi game Né Deadline"></canvas>
+
+          <div class="game-overlay" id="game-overlay">
+            <div class="game-overlay-emoji" id="game-overlay-emoji">🎓</div>
+            <h3 id="game-overlay-title">Sẵn sàng giải cứu tân kỹ sư?</h3>
+            <p id="game-overlay-desc">10 giây thôi! Giữ kéo chuột hoặc ngón tay trực tiếp trong khung để chạy.</p>
+            <button id="btn-game-start" class="btn btn-primary btn-lg" type="button">
+              🚀 Bắt đầu chơi (10s)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIP TICKET SIGNATURE & PNG EXPORT ================= -->
+      <section id="vip-ticket-section" class="card vip-card" aria-label="Ký tên xuất Vé VIP">
+        <div class="section-eyebrow">✍️ XÁC NHẬN CHỮ KÝ • LƯU KỶ NIỆM</div>
+        <h2 class="section-title">Ký tay xuất "Vé Khách Mời VIP"</h2>
+        <p class="tiny-desc">Ký tên của bạn bằng ngón tay hoặc chuột, hệ thống sẽ ghép <strong>Tên + Chữ ký + Voucher + Điểm game</strong> thành tấm vé xịn để tải về hoặc đăng Story khoe bạn bè!</p>
+
+        <div class="vip-grid">
+          <div class="sig-col">
+            <label class="field">
+              <span>Tên in trên vé</span>
+              <input id="vip-name-input" type="text" placeholder="VD: Minh Anh..." maxlength="40" />
+            </label>
+            <div class="sig-pad-wrap">
+              <canvas id="signature-canvas" class="signature-canvas" aria-label="Khung ký tên tay"></canvas>
+              <span class="sig-placeholder" id="sig-placeholder">✍️ Ký tay tại đây nè~</span>
+            </div>
+            <div class="sig-actions">
+              <button id="btn-sig-clear" class="mini-btn" type="button">🧽 Ký lại</button>
+              <button id="btn-generate-vip" class="btn btn-primary" type="button">🎫 Xuất Vé VIP</button>
+            </div>
+          </div>
+
+          <div class="ticket-preview-col">
+            <canvas id="vip-ticket-canvas" class="vip-ticket-canvas" width="900" height="460" aria-label="Bản xem trước Vé Khách Mời VIP"></canvas>
+            <div class="ticket-dl-row">
+              <button id="btn-download-vip" class="btn btn-secondary btn-block" type="button">
+                ⬇️ Tải ảnh Vé VIP (.png)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Heartfelt Twist CTA -->
+      <section class="card heartfelt-cta-card" aria-label="Lời nói thật lòng">
+        <p class="heartfelt-teaser">Đùa nãy giờ cũng đủ rồi…</p>
+        <button id="btn-open-heartfelt" class="btn btn-heartfelt btn-lg" type="button">
+          💌 Thôi, không đùa nữa… đọc lời nói thật lòng
+        </button>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer card">
+        <p class="footer-big">Cảm ơn bạn đã chịu khó trả lời đúng sự thật! 💛</p>
+        <p class="footer-sub">Hẹn gặp lại bạn trong ngày trọng đại của <strong><span data-bind="hostName">Cường Lê</span></strong> — nhớ cười tươi để còn lên hình nha!</p>
+        <div class="footer-actions">
+          <button id="btn-share-link" class="mini-btn" type="button">🔗 Copy link thiệp</button>
+          <button id="btn-replay-footer" class="mini-btn" type="button">🔄 Chơi lại trò nút chạy trốn</button>
+          <button id="btn-open-editor" class="mini-btn" type="button">✏️ Tùy chỉnh thông tin</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ================= HEARTFELT LETTER MODAL ================= -->
+  <div id="heartfelt-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="heartfelt-title">
+    <div class="modal-backdrop heartfelt-backdrop" id="heartfelt-backdrop"></div>
+    <div class="modal-content heartfelt-paper">
+      <button id="btn-close-heartfelt" class="icon-close heartfelt-close" type="button" aria-label="Đóng bức thư">✕</button>
+      <div class="heartfelt-seal" aria-hidden="true">💛</div>
+      <div class="heartfelt-eyebrow">Gửi riêng một lời cảm ơn thật lòng</div>
+      <h2 id="heartfelt-title" class="heartfelt-title">Cảm ơn vì đã ở đây</h2>
+      <p class="heartfelt-greeting" id="heartfelt-greeting">Bạn thân mến,</p>
+      <div class="heartfelt-body" id="heartfelt-body"></div>
+      <div class="heartfelt-sign">
+        <span>Hẹn gặp lại bạn ngày vui,</span>
+        <strong data-bind="hostName">Cường Lê</strong>
+      </div>
+      <div class="heartfelt-actions">
+        <button id="btn-heartfelt-ok" class="btn btn-heartfelt" type="button">
+          Hẹn gặp hôm đó nha 🤍
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOMIZE MODAL (For Cường Lê) ================= -->
+  <div id="editor-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+    <div class="modal-backdrop" id="editor-backdrop"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h2 id="editor-title">✏️ Tùy chỉnh thiệp mời nhanh</h2>
+        <button id="btn-close-editor" class="icon-close" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="link-gen-box" aria-label="Tạo link gửi riêng cho từng khách">
+        <div class="link-gen-title">🔗 Tạo link &amp; lời nhắn riêng từng khách (gửi Zalo)</div>
+        <p class="tiny-desc">Chọn mẫu lời nhắn (link siêu gọn) hoặc tự viết lời cảm ơn riêng cho từng người — web tự mã hóa dấu tiếng Việt chuẩn cho Zalo/Messenger.</p>
+        <div class="form-row">
+          <label class="field">
+            <span>Tên khách mời</span>
+            <input id="gen-guest-name" type="text" maxlength="50" placeholder="VD: Minh Anh, Ba Mẹ, Anh Tuấn..." />
+          </label>
+          <label class="field">
+            <span>Mẫu lời nhắn thật lòng</span>
+            <select id="gen-guest-role">
+              <option value="default">Mặc định (chung)</option>
+              <option value="family">Gia đình / Ba mẹ</option>
+              <option value="bestie">Bạn thân / Chiến hữu</option>
+              <option value="sibling">Anh / Chị / Em</option>
+              <option value="teacher">Thầy / Cô / Tiền bối</option>
+              <option value="crush">Người đặc biệt 🤍</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Lời nhắn riêng tùy chỉnh (không bắt buộc)</span>
+          <textarea id="gen-guest-note" rows="3" maxlength="600" placeholder="Để trống nếu dùng mẫu ở trên, hoặc tự gõ lời cảm ơn riêng cho người này (nhấn Enter để tách đoạn)…"></textarea>
+        </label>
+        <p class="tiny-note gen-note-hint" id="gen-note-hint">Mẹo: Chọn mẫu có sẵn link sẽ siêu ngắn gọn. Nếu tự viết lời nhắn, nên giữ khoảng 100–350 ký tự để link đẹp nhất!</p>
+        <input id="gen-guest-url" class="link-gen-output" type="text" readonly aria-label="Đường dẫn thiệp mời đã tạo" />
+        <div class="link-gen-actions">
+          <button id="btn-gen-copy-url" type="button" class="btn btn-primary btn-sm">📋 Copy link</button>
+          <button id="btn-gen-copy-msg" type="button" class="btn btn-secondary btn-sm">💬 Copy kèm lời mời Zalo</button>
+          <button id="btn-gen-preview-letter" type="button" class="mini-btn">👁️ Xem thử bức thư</button>
+          <a id="btn-gen-open" href="#" target="_blank" rel="noopener noreferrer" class="mini-btn">↗️ Mở xem thử</a>
+        </div>
+      </div>
+
+      <hr class="editor-divider" />
+
+      <p class="tiny-desc">Thay đổi bên dưới sẽ lưu ngay trên trình duyệt này. Để áp dụng cho <strong>mọi người</strong>, bấm "Copy CONFIG" rồi dán vào đầu file <code>script.js</code>.</p>
+
+      <form id="editor-form" class="editor-form">
+        <label class="field">
+          <span>Tên nhân vật chính</span>
+          <input id="ed-hostName" type="text" required />
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Ngày giờ lễ (đếm ngược)</span>
+            <input id="ed-eventISO" type="datetime-local" required />
+          </label>
+          <label class="field">
+            <span>Niên khóa</span>
+            <input id="ed-classYear" type="text" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>Hiển thị ngày</span>
+            <input id="ed-dateDisplay" type="text" />
+          </label>
+          <label class="field">
+            <span>Hiển thị giờ</span>
+            <input id="ed-timeDisplay" type="text" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Tên địa điểm</span>
+          <input id="ed-venueName" type="text" />
+        </label>
+        <label class="field">
+          <span>Địa chỉ chi tiết</span>
+          <input id="ed-venueAddress" type="text" />
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Link Google Maps</span>
+            <input id="ed-mapsUrl" type="url" />
+          </label>
+          <label class="field">
+            <span>Số điện thoại / Zalo</span>
+            <input id="ed-phoneDisplay" type="text" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Dress code</span>
+          <input id="ed-dressCode" type="text" />
+        </label>
+        <label class="field">
+          <span>Câu hỏi chính</span>
+          <input id="ed-quizQuestion" type="text" />
+        </label>
+
+        <div class="editor-actions">
+          <button type="submit" class="btn btn-primary">Lưu &amp; Áp dụng</button>
+          <button id="btn-copy-config" type="button" class="btn btn-secondary">Copy CONFIG</button>
+          <button id="btn-reset-config" type="button" class="mini-btn">Khôi phục mặc định</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js?v=4"></script>
+</body>
+</html>
