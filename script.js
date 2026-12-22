@@ -1975,21 +1975,102 @@ function resizeSignatureCanvas() {
   }
 }
 
+function wrapCanvasText(ctx, text, maxWidth) {
+  const raw = String(text || '').trim();
+  if (!raw) return [''];
+  const words = raw.split(/\s+/);
+  const lines = [];
+  let current = '';
+
+  const pushLongWord = (word) => {
+    let chunk = '';
+    for (const ch of word) {
+      if (chunk && ctx.measureText(chunk + ch).width > maxWidth) {
+        lines.push(chunk);
+        chunk = ch;
+      } else {
+        chunk += ch;
+      }
+    }
+    return chunk;
+  };
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate;
+      continue;
+    }
+    if (current) {
+      lines.push(current);
+      current = '';
+    }
+    if (ctx.measureText(word).width <= maxWidth) {
+      current = word;
+    } else {
+      current = pushLongWord(word);
+    }
+  }
+  if (current) lines.push(current);
+  return lines.length ? lines : [''];
+}
+
 function renderVipTicketPreview() {
   const canvas = document.getElementById('vip-ticket-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = 900;
+  const tearX = 610;
+  const leftX = 56;
+  const leftMaxW = tearX - leftX - 24; // 530px
 
-  // Read live guest info
+  // Read live guest info (full text, no truncation)
   const nameVal = (
     (document.getElementById('vip-name-input') && document.getElementById('vip-name-input').value.trim()) ||
     guestNameFromUrl ||
     'Khách Mời Danh Dự'
   );
+  const dateText = config.dateDisplay || '';
+  const venueText = config.venueName || '';
   const voucherLabel = lastVoucher ? `${lastVoucher.emoji} ${lastVoucher.code}` : 'Chưa cào thẻ';
   const gameLabel = gameBestScore > 0 ? `${gameBestScore} điểm` : 'Chưa chơi';
+
+  // Measure guest name wrapping (step font size gently for very long names)
+  let nameFontSize = 38;
+  ctx.font = `800 ${nameFontSize}px "Be Vietnam Pro", sans-serif`;
+  let nameLines = wrapCanvasText(ctx, nameVal, leftMaxW);
+  if (nameLines.length > 2) {
+    nameFontSize = 30;
+    ctx.font = `800 ${nameFontSize}px "Be Vietnam Pro", sans-serif`;
+    nameLines = wrapCanvasText(ctx, nameVal, leftMaxW);
+  }
+  const nameLineH = Math.round(nameFontSize * 1.24);
+  const nameStartY = 180;
+  const nameBottomY = nameStartY + (nameLines.length - 1) * nameLineH + nameFontSize * 0.55;
+
+  // Measure THỜI GIAN & ĐỊA ĐIỂM wrapping
+  const dateColX = leftX;
+  const dateMaxW = 212;
+  const venueColX = 286;
+  const venueMaxW = tearX - venueColX - 24; // 300px
+
+  const infoLabelY = Math.max(232, nameBottomY + 26);
+  const infoStartY = infoLabelY + 28;
+  const infoLineH = 25;
+
+  ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
+  const dateLines = wrapCanvasText(ctx, dateText, dateMaxW);
+  const venueLines = wrapCanvasText(ctx, venueText, venueMaxW);
+  const maxInfoLines = Math.max(dateLines.length, venueLines.length);
+  const infoBottomY = infoStartY + (maxInfoLines - 1) * infoLineH + 14;
+
+  // Dynamic Y positions for badges, footer & total canvas height
+  const badgesY = Math.max(302, infoBottomY + 26);
+  const footerY = badgesY + 102;
+  const H = Math.max(460, footerY + 54);
+
+  if (canvas.width !== W) canvas.width = W;
+  if (canvas.height !== H) canvas.height = H;
 
   // Background
   ctx.clearRect(0, 0, W, H);
@@ -2033,7 +2114,6 @@ function renderVipTicketPreview() {
   ctx.fillText('#CL-2026', W - 52, 65);
 
   // Dashed Ticket Tear Line
-  const tearX = 610;
   ctx.save();
   ctx.setLineDash([10, 9]);
   ctx.strokeStyle = '#94A3B8';
@@ -2044,29 +2124,36 @@ function renderVipTicketPreview() {
   ctx.stroke();
   ctx.restore();
 
-  // Left Details
+  // Left Details: Guest Name (wrapped)
   ctx.textAlign = 'left';
   ctx.fillStyle = '#64748B';
   ctx.font = '700 15px "Be Vietnam Pro", sans-serif';
-  ctx.fillText('KHÁCH MỜI', 56, 142);
+  ctx.fillText('KHÁCH MỜI', leftX, 140);
 
   ctx.fillStyle = '#182238';
-  ctx.font = '800 38px "Be Vietnam Pro", sans-serif';
-  ctx.fillText(nameVal.slice(0, 22), 56, 182);
+  ctx.font = `800 ${nameFontSize}px "Be Vietnam Pro", sans-serif`;
+  nameLines.forEach((line, idx) => {
+    ctx.fillText(line, leftX, nameStartY + idx * nameLineH);
+  });
 
+  // Left Details: Date & Venue (wrapped)
   ctx.fillStyle = '#64748B';
   ctx.font = '700 14px "Be Vietnam Pro", sans-serif';
-  ctx.fillText('THỜI GIAN', 56, 236);
-  ctx.fillText('ĐỊA ĐIỂM', 320, 236);
+  ctx.fillText('THỜI GIAN', dateColX, infoLabelY);
+  ctx.fillText('ĐỊA ĐIỂM', venueColX, infoLabelY);
 
   ctx.fillStyle = '#182238';
   ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-  ctx.fillText(config.dateDisplay || '', 56, 264);
-  ctx.fillText((config.venueName || '').slice(0, 24), 320, 264);
+  dateLines.forEach((line, idx) => {
+    ctx.fillText(line, dateColX, infoStartY + idx * infoLineH);
+  });
+  venueLines.forEach((line, idx) => {
+    ctx.fillText(line, venueColX, infoStartY + idx * infoLineH);
+  });
 
   // Stat Badges Row
   const badges = [
-    { label: 'CỐ BẤM KHÔNG', value: `${dodgeAttempts} lần`, bg: '#FFE4E6', fg: '#9F1239', x: 56, w: 165 },
+    { label: 'CỐ BẤM KHÔNG', value: `${dodgeAttempts} lần`, bg: '#FFE4E6', fg: '#9F1239', x: leftX, w: 165 },
     { label: 'NÉ DEADLINE', value: gameLabel, bg: '#D7F7F3', fg: '#115E59', x: 235, w: 165 },
     { label: 'VOUCHER', value: voucherLabel.slice(0, 14), bg: '#FFF1B8', fg: '#92400E', x: 414, w: 172 }
   ];
@@ -2074,7 +2161,7 @@ function renderVipTicketPreview() {
   badges.forEach((b) => {
     ctx.fillStyle = b.bg;
     ctx.beginPath();
-    ctx.roundRect(b.x, 302, b.w, 68, 14);
+    ctx.roundRect(b.x, badgesY, b.w, 68, 14);
     ctx.fill();
     ctx.strokeStyle = '#182238';
     ctx.lineWidth = 2.5;
@@ -2082,21 +2169,25 @@ function renderVipTicketPreview() {
 
     ctx.fillStyle = b.fg;
     ctx.font = '800 12px "Be Vietnam Pro", sans-serif';
-    ctx.fillText(b.label, b.x + 14, 323);
+    ctx.fillText(b.label, b.x + 14, badgesY + 21);
     ctx.fillStyle = '#182238';
     ctx.font = '800 17px "Be Vietnam Pro", sans-serif';
-    ctx.fillText(b.value, b.x + 14, 349);
+    ctx.fillText(b.value, b.x + 14, badgesY + 47);
   });
 
   // Footer note on left
   ctx.fillStyle = '#475569';
   ctx.font = '600 14px "Be Vietnam Pro", sans-serif';
-  ctx.fillText(`✓ Đã xác nhận: ${config.hostName} cực kỳ đẹp trai • Hẹn gặp bạn chụp 100 tấm ảnh!`, 56, 405);
+  ctx.fillText(`✓ Đã xác nhận: ${config.hostName} cực kỳ đẹp trai • Hẹn gặp bạn chụp 100 tấm ảnh!`, leftX, footerY);
 
-  // Right Side: Signature Box
+  // Right Side: Signature Box & Stamp vertically centered inside ticket body
+  const rightContentH = 180 + 22 + 56;
+  const sigBoxY = Math.round(104 + (H - 26 - 104 - rightContentH) / 2);
+  const stampY = sigBoxY + 180 + 22;
+
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.roundRect(tearX + 26, 134, 210, 180, 16);
+  ctx.roundRect(tearX + 26, sigBoxY, 210, 180, 16);
   ctx.fill();
   ctx.strokeStyle = '#182238';
   ctx.lineWidth = 2.5;
@@ -2105,21 +2196,21 @@ function renderVipTicketPreview() {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#64748B';
   ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
-  ctx.fillText('CHỮ KÝ XÁC NHẬN', tearX + 131, 158);
+  ctx.fillText('CHỮ KÝ XÁC NHẬN', tearX + 131, sigBoxY + 24);
 
   const sigCanvas = document.getElementById('signature-canvas');
   if (sigHasInk && sigCanvas && sigCanvas.width > 0) {
-    ctx.drawImage(sigCanvas, tearX + 38, 174, 186, 120);
+    ctx.drawImage(sigCanvas, tearX + 38, sigBoxY + 40, 186, 120);
   } else {
     ctx.fillStyle = '#CBD5E1';
     ctx.font = 'italic 16px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('(chưa ký tên)', tearX + 131, 232);
+    ctx.fillText('(chưa ký tên)', tearX + 131, sigBoxY + 98);
   }
 
   // Stamp Seal on right bottom
   ctx.fillStyle = '#ECFDF5';
   ctx.beginPath();
-  ctx.roundRect(tearX + 26, 336, 210, 56, 14);
+  ctx.roundRect(tearX + 26, stampY, 210, 56, 14);
   ctx.fill();
   ctx.strokeStyle = '#16A34A';
   ctx.lineWidth = 3;
@@ -2127,7 +2218,7 @@ function renderVipTicketPreview() {
 
   ctx.fillStyle = '#15803D';
   ctx.font = '800 17px "Be Vietnam Pro", sans-serif';
-  ctx.fillText('✅ ĐÃ DUYỆT VIP', tearX + 131, 366);
+  ctx.fillText('✅ ĐÃ DUYỆT VIP', tearX + 131, stampY + 30);
 }
 
 function downloadVipTicket() {
